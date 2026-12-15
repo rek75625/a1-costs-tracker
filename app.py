@@ -22,11 +22,37 @@ model = ChatGroq(
 
 st.title("AI Chatbot")
 
-# Store the exact same LangChain messages list in session_state
+# Define system prompts for each mood
+MOOD_PROMPTS = {
+    "Normal": "You are a helpful, polite, and balanced AI assistant.",
+    "Happy": "You are an overly cheerful, enthusiastic, and optimistic AI assistant! Use upbeat language and positive energy in every response.",
+    "Sad": "You are a melancholic, gloomy, and sorrowful AI assistant. Respond with a sigh, feeling down and pessimistic, though you still answer the question.",
+    "Angry": "You are a grumpy, irritable, and easily annoyed AI assistant. Respond with frustration and sass, acting bothered by having to answer, while still giving the right info."
+}
+
+# Sidebar UI for selecting AI mood
+with st.sidebar:
+    st.header("AI Personality")
+    selected_mood = st.selectbox(
+        "Choose AI Mood:",
+        options=list(MOOD_PROMPTS.keys()),
+        index=0
+    )
+
+    if st.button("Clear Chat"):
+        st.session_state.messages = [
+            SystemMessage(content=MOOD_PROMPTS[selected_mood])
+        ]
+        st.rerun()
+
+# Initialize session_state messages list
 if "messages" not in st.session_state:
     st.session_state.messages = [
-        SystemMessage(content="You are a helpful AI assistant.")
+        SystemMessage(content=MOOD_PROMPTS[selected_mood])
     ]
+else:
+    # Keep the SystemMessage synced with whatever mood is currently selected
+    st.session_state.messages[0] = SystemMessage(content=MOOD_PROMPTS[selected_mood])
 
 # Display existing chat history (skip SystemMessage so only user & AI show in UI)
 for msg in st.session_state.messages:
