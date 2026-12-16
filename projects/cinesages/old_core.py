@@ -1,6 +1,4 @@
-
 import os
-import streamlit as st
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
@@ -8,26 +6,10 @@ from langchain_core.prompts import ChatPromptTemplate
 # Load environment variables
 load_dotenv()
 
-# Streamlit page configuration
-st.set_page_config(
-    page_title="Information Extractor",
-    page_icon="🔍",
-    layout="centered"
-)
-
-# Application title
-st.title("🔍 AI Information Extractor")
-st.write(
-    "Enter any paragraph below and extract useful information "
-    "with an AI-generated summary."
-)
-
-# Get API key
 api_key = os.getenv("GROQ_API_KEY")
 
 if not api_key:
-    st.error("GROQ_API_KEY not found. Please check your .env file.")
-    st.stop()
+    raise ValueError("GROQ_API_KEY not found. Check your .env file.")
 
 # Initialize ChatGroq
 model = ChatGroq(
@@ -86,30 +68,10 @@ prompts = ChatPromptTemplate.from_messages([
 # Create LangChain chain
 chain = prompts | model
 
-# Text input area
-paragraph = st.text_area(
-    "Enter your paragraph here:",
-    height=200,
-    placeholder="Paste your paragraph here..."
-)
+# Input paragraph
+paragraph = input("Enter paragraph form here: ")
 
-# Extract information button
-if st.button("Extract Information", type="primary"):
+# Generate response
+response = chain.invoke({"text": paragraph})
 
-    if not paragraph.strip():
-        st.warning("Please enter a paragraph first.")
-
-    else:
-        with st.spinner("Analyzing paragraph and extracting information..."):
-
-            try:
-                response = chain.invoke({"text": paragraph})
-
-                st.success("Information extracted successfully!")
-
-                st.subheader("Extracted Information")
-
-                st.markdown(response.content)
-
-            except Exception as e:
-                st.error(f"An error occurred: {e}")
+print(response.content)
